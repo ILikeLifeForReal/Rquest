@@ -2,7 +2,8 @@ const INTERESTS = ["gaming", "coding", "art", "homework"];
 const STORAGE = {
   profile: "rquest.profile",
   groups: "rquest.groups",
-  activeGroupId: "rquest.activeGroupId"
+  activeGroupId: "rquest.activeGroupId",
+  demoLoaded: "rquest.demoLoaded"
 };
 
 const SAMPLE_GROUPS = [
@@ -62,7 +63,8 @@ const state = {
   profile: null,
   groups: [],
   activeGroupId: null,
-  featuredIndex: 0
+  featuredIndex: 0,
+  demoLoaded: false
 };
 
 const screens = {
@@ -101,7 +103,9 @@ function bindEvents() {
   document.querySelector("#quick-join").addEventListener("click", quickJoin);
   document.querySelector("#shuffle-groups").addEventListener("click", shuffleFeatured);
   document.querySelector("#lobby-report").addEventListener("click", () => reportGroup(state.activeGroupId));
-  document.querySelector("#reset-demo").addEventListener("click", resetDemo);
+  document.querySelector("#load-demo").addEventListener("click", loadDemo);
+  document.querySelector("#preview-demo").addEventListener("click", previewDemo);
+  document.querySelector("#clear-data").addEventListener("click", clearLocalData);
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-screen]");
@@ -119,8 +123,9 @@ function bindEvents() {
 
 function loadState() {
   state.profile = readJson(STORAGE.profile, null);
-  state.groups = readJson(STORAGE.groups, null) || cloneGroups(SAMPLE_GROUPS);
+  state.groups = readJson(STORAGE.groups, []);
   state.activeGroupId = localStorage.getItem(STORAGE.activeGroupId);
+  state.demoLoaded = localStorage.getItem(STORAGE.demoLoaded) === "true";
   saveGroups();
 }
 
@@ -228,12 +233,16 @@ function renderDiscovery() {
   if (!featured) {
     featuredCard.innerHTML = `
       <div>
-        <p class="eyebrow">All full for now</p>
-        <h3>Create the next activity.</h3>
-        <p class="safety-note">There are no open groups you can join right this second.</p>
+        <p class="eyebrow">Real local mode</p>
+        <h3>Create the first activity.</h3>
+        <p class="safety-note">No groups are preloaded in the real app. Create one, or load demo groups to preview how discovery works.</p>
       </div>
-      <button class="primary-button" type="button" data-screen="create">Create group</button>
+      <div class="card-actions">
+        <button class="primary-button" type="button" data-screen="create">Create group</button>
+        <button class="ghost-button" type="button" data-load-demo>View demo</button>
+      </div>
     `;
+    featuredCard.querySelector("[data-load-demo]").addEventListener("click", loadDemo);
     groupList.innerHTML = `<p class="empty-state">No open groups yet.</p>`;
     return;
   }
@@ -341,7 +350,7 @@ function joinGroup(groupId) {
 function quickJoin() {
   const openGroups = getOpenGroups();
   if (!openGroups.length) {
-    showToast("No open groups right now. Create one?");
+    showToast("No open groups yet. Create one or view the demo.");
     showScreen("create");
     return;
   }
@@ -513,16 +522,56 @@ function cloneGroups(groups) {
   }));
 }
 
-function resetDemo() {
+function loadDemo() {
+  const demoGroups = cloneGroups(SAMPLE_GROUPS);
+  const existingIds = new Set(state.groups.map((group) => group.id));
+  const newDemoGroups = demoGroups.filter((group) => !existingIds.has(group.id));
+
+  if (!newDemoGroups.length) {
+    showToast("Demo groups are already loaded.");
+    showScreen(state.profile ? "main" : "onboarding");
+    return;
+  }
+
+  state.groups = [...newDemoGroups, ...state.groups];
+  state.demoLoaded = true;
+  localStorage.setItem(STORAGE.demoLoaded, "true");
+  saveGroups();
+  showToast("Demo groups loaded.");
+
+  if (state.profile) {
+    showScreen("main");
+  }
+}
+
+function previewDemo() {
+  if (!state.profile) {
+    state.profile = {
+      username: "DemoRanger",
+      ageRange: "13-15",
+      interests: [...INTERESTS],
+      demoProfile: true
+    };
+    localStorage.setItem(STORAGE.profile, JSON.stringify(state.profile));
+  }
+
+  loadDemo();
+  populateProfileForm();
+  showScreen("main");
+}
+
+function clearLocalData() {
   localStorage.removeItem(STORAGE.profile);
   localStorage.removeItem(STORAGE.groups);
   localStorage.removeItem(STORAGE.activeGroupId);
+  localStorage.removeItem(STORAGE.demoLoaded);
   state.profile = null;
-  state.groups = cloneGroups(SAMPLE_GROUPS);
+  state.groups = [];
   state.activeGroupId = null;
+  state.demoLoaded = false;
   state.featuredIndex = 0;
   document.querySelector("#onboarding-form").reset();
-  showToast("Demo data reset.");
+  showToast("Local Rquest data cleared.");
   showScreen("onboarding");
 }
 

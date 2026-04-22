@@ -63,6 +63,13 @@ button {
   backdrop-filter: blur(18px);
 }
 
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -553,7 +560,7 @@ fieldset {
   }
 
   .brand small,
-  #reset-demo {
+  #clear-data {
     display: none;
   }
 
