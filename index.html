@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rquest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-screen="main" aria-label="Go to discovery">
+        <span class="brand-mark">Rq</span>
+        <span>
+          <strong>Rquest</strong>
+          <small>Find your next squad</small>
+        </span>
+      </button>
+      <button class="ghost-button compact" id="reset-demo" type="button">Reset demo</button>
+    </header>
+
+    <main>
+      <section class="screen onboarding-screen" id="onboarding-screen">
+        <div class="hero-card">
+          <p class="eyebrow">No dating. No DMs. Just groups.</p>
+          <h1>Join activities with people who like what you like.</h1>
+          <p class="hero-copy">Pick a username, choose an age range, and tell Rquest what sounds fun today.</p>
+        </div>
+
+        <form class="panel onboarding-form" id="onboarding-form">
+          <label>
+            Username, not your real name
+            <input id="username" name="username" type="text" maxlength="18" autocomplete="off" placeholder="PixelOtter" required>
+          </label>
+
+          <fieldset>
+            <legend>Age range</legend>
+            <div class="choice-row">
+              <label class="pill-choice">
+                <input type="radio" name="ageRange" value="10-12" required>
+                <span>10-12</span>
+              </label>
+              <label class="pill-choice">
+                <input type="radio" name="ageRange" value="13-15" required>
+                <span>13-15</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Interests</legend>
+            <div class="choice-grid" id="onboarding-interests"></div>
+          </fieldset>
+
+          <button class="primary-button" type="submit">Start discovering</button>
+          <p class="safety-note">Safety basics: group chat only, no private messaging, and every group has a report button.</p>
+        </form>
+      </section>
+
+      <section class="screen hidden" id="main-screen">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Discovery</p>
+            <h2>Open activities</h2>
+          </div>
+          <button class="primary-button" id="quick-join" type="button">Quick Join</button>
+        </div>
+
+        <article class="panel featured-card" id="featured-card"></article>
+
+        <div class="section-heading slim">
+          <h3>More groups</h3>
+          <button class="ghost-button" id="shuffle-groups" type="button">Shuffle</button>
+        </div>
+        <div class="card-grid" id="group-list"></div>
+      </section>
+
+      <section class="screen hidden" id="lobby-screen">
+        <div class="lobby-layout">
+          <aside class="panel lobby-info">
+            <p class="eyebrow">Group lobby</p>
+            <h2 id="lobby-title">Group</h2>
+            <div class="tag-row" id="lobby-tags"></div>
+            <div class="capacity-meter" aria-label="Group capacity">
+              <span id="capacity-text">0/0 members</span>
+              <div><i id="capacity-fill"></i></div>
+            </div>
+            <h3>Members</h3>
+            <ul class="member-list" id="member-list"></ul>
+            <button class="danger-button" id="leave-group" type="button">Leave group</button>
+            <button class="ghost-button" id="lobby-report" type="button">Report group</button>
+          </aside>
+
+          <section class="panel chat-panel">
+            <div class="chat-header">
+              <div>
+                <p class="eyebrow">Group chat only</p>
+                <h2>Lobby chat</h2>
+              </div>
+              <span class="no-dm-badge">No private messages</span>
+            </div>
+            <div class="chat-log" id="chat-log" aria-live="polite"></div>
+            <form class="chat-form" id="chat-form">
+              <input id="chat-message" type="text" maxlength="140" placeholder="Send a friendly group message..." required>
+              <button class="primary-button" type="submit">Send</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="create-screen">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Create</p>
+            <h2>Start an activity</h2>
+          </div>
+        </div>
+
+        <form class="panel create-form" id="create-form">
+          <label>
+            Group title
+            <input id="group-title" type="text" maxlength="52" placeholder="Need 2 players for Minecraft" required>
+          </label>
+
+          <fieldset>
+            <legend>Tags</legend>
+            <div class="choice-grid" id="create-tags"></div>
+          </fieldset>
+
+          <label>
+            Max players
+            <select id="max-players" required>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+
+          <button class="primary-button" type="submit">Create and join lobby</button>
+        </form>
+      </section>
+
+      <section class="screen hidden" id="profile-screen">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Profile</p>
+            <h2>Your Rquest card</h2>
+          </div>
+        </div>
+
+        <form class="panel profile-form" id="profile-form">
+          <label>
+            Username
+            <input id="profile-username" type="text" maxlength="18" autocomplete="off" required>
+          </label>
+
+          <label>
+            Age range
+            <select id="profile-age-range" required>
+              <option value="10-12">10-12</option>
+              <option value="13-15">13-15</option>
+            </select>
+          </label>
+
+          <fieldset>
+            <legend>Interests</legend>
+            <div class="choice-grid" id="profile-interests"></div>
+          </fieldset>
+
+          <button class="primary-button" type="submit">Save profile</button>
+        </form>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" data-screen="main" class="active">Discover</button>
+      <button type="button" data-screen="create">Create</button>
+      <button type="button" data-screen="profile">Profile</button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
